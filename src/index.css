@@ -31,3 +31,48 @@ h1, h2, p {
 p {
   margin-top: 0;
 }
+
+.catalogue {
+  list-style: none;
+  padding: 0;
+}
+
+.catalogue li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: white;
+  padding: 1.25rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #cedce1;
+  border-radius: 0.5rem;
+}
+
+.catalogue h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.catalogue small {
+  color: #536978;
+}
+
+.catalogue span {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#model-search {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.4rem 0 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #79919e;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  outline-color: #00675f;
+}
