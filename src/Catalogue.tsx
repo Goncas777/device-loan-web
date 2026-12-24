@@ -11,6 +11,7 @@ type DeviceModel = {
 export default function Catalogue() {
   const [models, setModels] = useState<DeviceModel[]>();
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -38,21 +39,38 @@ export default function Catalogue() {
   if (models.length === 0) return <p>There are no models in the catalogue yet.</p>;
 
   const query = search.trim().toLowerCase();
-  const matches = models.filter(({ brand, model }) =>
-    `${brand} ${model}`.toLowerCase().includes(query),
-  );
+  const categories = [...new Set(models.map((device) => device.category))].sort();
+  const matches = models.filter(({ brand, model, category }) => {
+    const matchesCategory = selectedCategory === "" || category === selectedCategory;
+    return matchesCategory && `${brand} ${model}`.toLowerCase().includes(query);
+  });
 
   return (
     <>
-      <label htmlFor="model-search">Search by brand or model</label>
-      <input
-        id="model-search"
-        type="search"
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-      />
+      <div className="catalogue-filters">
+        <label>
+          Search by brand or model
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
+        <label>
+          Category
+          <select
+            value={selectedCategory}
+            onChange={(event) => setSelectedCategory(event.target.value)}
+          >
+            <option value="">All categories</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-      {matches.length === 0 && <p role="status">No devices match your search.</p>}
+      {matches.length === 0 && <p role="status">No devices match these filters.</p>}
       <ul className="catalogue">
         {matches.map(({ id, brand, model, category, availableCount }) => (
           <li key={id}>
