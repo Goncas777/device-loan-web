@@ -12,6 +12,7 @@ export default function Catalogue() {
   const [models, setModels] = useState<DeviceModel[]>();
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
+  const [sortBy, setSortBy] = useState("name-asc");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -45,6 +46,15 @@ export default function Catalogue() {
     return matchesCategory && `${brand} ${model}`.toLowerCase().includes(query);
   });
 
+  matches.sort((a, b) => {
+    if (sortBy === "availability" && a.availableCount !== b.availableCount) {
+      return b.availableCount - a.availableCount;
+    }
+
+    const byName = a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model);
+    return sortBy === "name-desc" ? -byName : byName;
+  });
+
   return (
     <>
       <div className="catalogue-filters">
@@ -66,6 +76,14 @@ export default function Catalogue() {
             {categories.map((category) => (
               <option key={category} value={category}>{category}</option>
             ))}
+          </select>
+        </label>
+        <label>
+          Sort by
+          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+            <option value="name-asc">Name (A–Z)</option>
+            <option value="name-desc">Name (Z–A)</option>
+            <option value="availability">Most available</option>
           </select>
         </label>
       </div>

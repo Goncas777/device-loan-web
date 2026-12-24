@@ -66,9 +66,13 @@ p {
 
 .catalogue-filters {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 1rem;
   margin-bottom: 1rem;
+}
+
+.catalogue-filters label:first-child {
+  grid-column: 1 / -1;
 }
 
 @media (max-width: 36rem) {
