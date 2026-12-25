@@ -95,3 +95,28 @@ p {
   color: inherit;
   outline-color: #00675f;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.pagination button {
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #00675f;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  background: #e2eaee;
+  color: #536978;
+  cursor: default;
+}

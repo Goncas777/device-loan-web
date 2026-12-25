@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+const pageSize = 6;
+
 type DeviceModel = {
   id: string;
   brand: string;
@@ -13,6 +15,7 @@ export default function Catalogue() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [sortBy, setSortBy] = useState("name-asc");
+  const [page, setPage] = useState(1);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -55,6 +58,10 @@ export default function Catalogue() {
     return sortBy === "name-desc" ? -byName : byName;
   });
 
+  const pageCount = Math.ceil(matches.length / pageSize);
+  const start = (page - 1) * pageSize;
+  const visibleModels = matches.slice(start, start + pageSize);
+
   return (
     <>
       <div className="catalogue-filters">
@@ -63,14 +70,20 @@ export default function Catalogue() {
           <input
             type="search"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
           />
         </label>
         <label>
           Category
           <select
             value={selectedCategory}
-            onChange={(event) => setSelectedCategory(event.target.value)}
+            onChange={(event) => {
+              setSelectedCategory(event.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All categories</option>
             {categories.map((category) => (
@@ -80,7 +93,13 @@ export default function Catalogue() {
         </label>
         <label>
           Sort by
-          <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
+          <select
+            value={sortBy}
+            onChange={(event) => {
+              setSortBy(event.target.value);
+              setPage(1);
+            }}
+          >
             <option value="name-asc">Name (A–Z)</option>
             <option value="name-desc">Name (Z–A)</option>
             <option value="availability">Most available</option>
@@ -90,7 +109,7 @@ export default function Catalogue() {
 
       {matches.length === 0 && <p role="status">No devices match these filters.</p>}
       <ul className="catalogue">
-        {matches.map(({ id, brand, model, category, availableCount }) => (
+        {visibleModels.map(({ id, brand, model, category, availableCount }) => (
           <li key={id}>
             <div>
               <small>{category}</small>
@@ -100,6 +119,17 @@ export default function Catalogue() {
           </li>
         ))}
       </ul>
+      {pageCount > 1 && (
+        <nav className="pagination" aria-label="Catalogue pages">
+          <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+            Previous
+          </button>
+          <span aria-live="polite">Page {page} of {pageCount}</span>
+          <button disabled={page === pageCount} onClick={() => setPage(page + 1)}>
+            Next
+          </button>
+        </nav>
+      )}
     </>
   );
 }
