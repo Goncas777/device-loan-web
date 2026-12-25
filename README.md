@@ -34,3 +34,20 @@ npm run dev
 Open http://localhost:5173. Vite forwards `/api/models` to the API over
 the Docker network. To check the connection from the web container, run
 `curl -i http://device-loan-api:7071/api/models`.
+
+## Login and logout
+
+The catalogue is public. To enable login, create `.env.local` in the project
+root and restart Vite. Use the domain and client ID of Device Loan Web and
+the identifier of Device Loan API.
+
+```dotenv
+VITE_AUTH0_DOMAIN=<tenant>.us.auth0.com
+VITE_AUTH0_CLIENT_ID=<web-client-id>
+VITE_AUTH0_AUDIENCE=https://device-loan-api.example.com
+```
+
+These values are visible in the browser. Never put a client secret here.
+In Auth0, add `http://localhost:5173` to the application's allowed callback
+URLs, logout URLs and web origins. Log in with a test account and check
+that your name appears. Log out and check that the catalogue is still visible.
