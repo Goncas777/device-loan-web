@@ -1,17 +1,14 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { readRole } from "./read-role";
+import type { readRole } from "./read-role";
 
-const rolesClaim = `${import.meta.env.VITE_AUTH0_AUDIENCE}/roles`;
 const roleLabels = { student: "Student", staff: "Staff" };
 
-export default function Account() {
+export default function Account({ role }: { role: ReturnType<typeof readRole> }) {
   const { isLoading, isAuthenticated, user, error, loginWithRedirect, logout } = useAuth0();
 
   if (isLoading) return <span role="status">Checking session…</span>;
 
   if (isAuthenticated) {
-    const role = readRole(user?.[rolesClaim]);
-
     return (
       <div className="account">
         <div>
@@ -28,7 +25,9 @@ export default function Account() {
   return (
     <div className="account">
       {error && <span role="alert">Could not log in. Please try again.</span>}
-      <button onClick={() => loginWithRedirect()}>Log in</button>
+      <button onClick={() => loginWithRedirect({ authorizationParams: { prompt: "login" } })}>
+        Log in
+      </button>
     </div>
   );
 }

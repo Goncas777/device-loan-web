@@ -21,8 +21,14 @@ the subnet suffix (e.g. omit `/16`).
 ```bash
 npm ci
 npm run build
-func start --address <api-network-ip> --port 7071
+RESERVATIONS_LOCAL_TEST=1 func start --address <api-network-ip> --port 7071
 ```
+
+The flag enables local reservation requests. Clicking Reserve as a student
+creates a booking in the development database. Refresh the page to check
+that the reservation is still visible. Before collection and within 48 hours,
+select Cancel reservation and confirm. Check that the device is available
+again. Omit the flag for read-only catalogue testing.
 
 In the web container, run:
 
@@ -31,7 +37,8 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Vite forwards `/api/models` to the API over
+Open http://localhost:5173. Vite forwards `/api/models` and
+`/api/reservations` to the API over
 the Docker network. To check the connection from the web container, run
 `curl -i http://device-loan-api:7071/api/models`.
 
@@ -51,6 +58,12 @@ These values are visible in the browser. Never put a client secret here.
 In Auth0, add `http://localhost:5173` to the application's allowed callback
 URLs, logout URLs and web origins. Log in with a test account and check
 that your name appears. Log out and check that the catalogue is still visible.
+
+The Auth0 SDK uses sessionStorage so a page refresh in the same tab keeps
+the login while the tokens are valid. Scripts running on the same origin
+can read this storage, so avoid untrusted scripts. Refresh the page after
+login to check your account, then log out and refresh again to check that
+you are signed out.
 
 The header reads the role from the ID token. In the Auth0 Post Login Action
 `Add device loan roles`, send the same roles array to both tokens after

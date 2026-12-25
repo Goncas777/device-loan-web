@@ -37,6 +37,7 @@ p {
   padding: 0;
 }
 
+.current-reservation,
 .catalogue li {
   display: flex;
   flex-wrap: wrap;
@@ -105,6 +106,8 @@ p {
   font-size: 1rem;
 }
 
+.current-reservation button,
+.catalogue button,
 .account button,
 .pagination button {
   padding: 0.5rem 0.85rem;
@@ -116,6 +119,8 @@ p {
   cursor: pointer;
 }
 
+.current-reservation button:disabled,
+.catalogue button:disabled,
 .pagination button:disabled {
   background: #e2eaee;
   color: #536978;
