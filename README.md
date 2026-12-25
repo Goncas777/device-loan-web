@@ -51,3 +51,15 @@ These values are visible in the browser. Never put a client secret here.
 In Auth0, add `http://localhost:5173` to the application's allowed callback
 URLs, logout URLs and web origins. Log in with a test account and check
 that your name appears. Log out and check that the catalogue is still visible.
+
+The header reads the role from the ID token. In the Auth0 Post Login Action
+`Add device loan roles`, send the same roles array to both tokens after
+handling the first login. For example, with the final array named `roles`:
+
+```js
+api.accessToken.setCustomClaim(`${audience}/roles`, roles);
+api.idToken.setCustomClaim(`${audience}/roles`, roles);
+```
+
+Sign out and log in again to check the label. The API checks the access
+token and permissions independently.
