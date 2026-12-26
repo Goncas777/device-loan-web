@@ -1,14 +1,8 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import StudentHistory, { type Reservation } from "./StudentHistory";
 
 const pageSize = 6;
-
-type Reservation = {
-  id: string;
-  modelId: string;
-  status: string;
-  expiresAt: string;
-};
 
 type DeviceModel = {
   id: string;
@@ -20,7 +14,7 @@ type DeviceModel = {
 
 export default function Catalogue({ canReserve }: { canReserve: boolean }) {
   const { getAccessTokenSilently } = useAuth0();
-  const [reservation, setReservation] = useState<Reservation>();
+  const [history, setHistory] = useState<Reservation[]>();
   const [checking, setChecking] = useState(canReserve);
   const [cancelling, setCancelling] = useState(false);
   const [pendingId, setPendingId] = useState<string>();
@@ -51,43 +45,42 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
     return () => controller.abort();
   }, []);
 
+  const loadHistory = useCallback(async (signal?: AbortSignal) => {
+    setChecking(true);
+    try {
+      const token = await getAccessTokenSilently();
+      const response = await fetch("/api/reservations/me", {
+        headers: { Authorization: `Bearer ${token}` },
+        signal,
+      });
+      if (!response.ok) throw new Error("History unavailable");
+
+      const { reservations } = await response.json();
+      if (!Array.isArray(reservations)) throw new Error("Missing history");
+      if (!signal?.aborted) setHistory(reservations);
+    } catch {
+      if (!signal?.aborted) setHistory(undefined);
+    } finally {
+      if (!signal?.aborted) setChecking(false);
+    }
+  }, [getAccessTokenSilently]);
+
   useEffect(() => {
     if (!canReserve) return;
     const controller = new AbortController();
-    const { signal } = controller;
-
-    async function checkReservation() {
-      try {
-        const token = await getAccessTokenSilently();
-        const response = await fetch("/api/reservations/me", {
-          headers: { Authorization: `Bearer ${token}` },
-          signal,
-        });
-        if (!response.ok) throw new Error("History unavailable");
-
-        const { reservations } = await response.json();
-        if (!signal.aborted) {
-          const active = reservations.find((item: Reservation) =>
-            item.status === "reserved" && Date.parse(item.expiresAt) > Date.now()
-          );
-          setReservation(active);
-        }
-      } catch {
-        if (!signal.aborted) setMessage("Could not check your reservation. Please refresh the page.");
-      } finally {
-        if (!signal.aborted) setChecking(false);
-      }
-    }
-
-    checkReservation();
+    loadHistory(controller.signal);
     return () => controller.abort();
-  }, [canReserve, getAccessTokenSilently]);
+  }, [canReserve, loadHistory]);
+
+  const reservation = history?.find((item) =>
+    item.status === "reserved" && Date.parse(item.expiresAt) > Date.now()
+  );
+  const onLoan = history?.some((item) => item.status === "collected");
 
   useEffect(() => {
     if (!reservation) return;
     const remaining = Date.parse(reservation.expiresAt) - Date.now();
     const timer = window.setTimeout(() => {
-      setReservation(undefined);
       setMessage("The collection deadline has passed. Please refresh the page.");
     }, remaining);
     return () => window.clearTimeout(timer);
@@ -113,8 +106,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
       } else {
         throw new Error("Cancellation failed");
       }
-      setReservation(undefined);
-      await loadModels();
+      await Promise.all([loadHistory(), loadModels()]);
     } catch {
       setMessage("Could not confirm the cancellation. Please refresh the page to check.");
     } finally {
@@ -138,9 +130,11 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
       });
 
       if (response.status === 201) {
-        setReservation(await response.json());
+        const created = await response.json();
+        setHistory((previous) => [created, ...(previous ?? [])]);
         setMessage(`${name} reserved. Collect it within 48 hours.`);
       } else if (response.status === 409) {
+        await loadHistory();
         setMessage("This model may be unavailable, or you may already have a reservation or loan.");
       } else if (response.status === 401 || response.status === 403) {
         setMessage("Your account could not reserve this device. Please check your login.");
@@ -156,16 +150,31 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
     }
   }
 
+  const studentHistory = canReserve && (
+    <section>
+      <h2>My reservations and loans</h2>
+      <StudentHistory history={history} models={models ?? []} checking={checking} />
+    </section>
+  );
+
   if (failed) {
     return (
       <>
         {canReserve && message && <p role="status">{message}</p>}
         <p role="alert">Could not load the catalogue. Please refresh the page.</p>
+        {studentHistory}
       </>
     );
   }
   if (!models) return <p role="status">Loading devices…</p>;
-  if (models.length === 0) return <p>There are no models in the catalogue yet.</p>;
+  if (models.length === 0) {
+    return (
+      <>
+        <p>There are no models in the catalogue yet.</p>
+        {studentHistory}
+      </>
+    );
+  }
 
   const reservedModel = models.find((model) => model.id === reservation?.modelId);
   const query = search.trim().toLowerCase();
@@ -191,6 +200,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
   return (
     <>
       {canReserve && message && <p role="status">{message}</p>}
+      {canReserve && onLoan && <p>Return your current device before reserving another.</p>}
       {canReserve && reservation && (
         <div className="current-reservation">
           <div>
@@ -258,7 +268,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
             {canReserve && (
               <button
                 aria-label={`Reserve ${brand} ${model}`}
-                disabled={availableCount === 0 || checking || cancelling || !!reservation || pendingId !== undefined}
+                disabled={availableCount === 0 || checking || cancelling || !!reservation || onLoan || pendingId !== undefined}
                 onClick={() => reserve(id, `${brand} ${model}`)}
               >
                 {pendingId === id ? "Reserving…" : "Reserve"}
@@ -278,6 +288,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
           </button>
         </nav>
       )}
+      {studentHistory}
     </>
   );
 }

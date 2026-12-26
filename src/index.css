@@ -147,3 +147,12 @@ header h1 {
   font-size: 1rem;
   overflow-wrap: anywhere;
 }
+
+.history li {
+  align-items: flex-start;
+  font-size: 1rem;
+}
+
+.history span {
+  color: #00675f;
+}

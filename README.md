@@ -76,3 +76,10 @@ api.idToken.setCustomClaim(`${audience}/roles`, roles);
 
 Sign out and log in again to check the label. The API checks the access
 token and permissions independently.
+
+## Student history
+
+Log in as a student and check My reservations and loans below the catalogue.
+The latest booking appears first. After cancelling a booking, check that its
+status changes to Cancelled without refreshing the page. Staff and visitors
+should not see this section.
