@@ -83,3 +83,9 @@ Log in as a student and check My reservations and loans below the catalogue.
 The latest booking appears first. After cancelling a booking, check that its
 status changes to Cancelled without refreshing the page. Staff and visitors
 should not see this section.
+
+## Staff history
+
+Log in as staff to see All reservations and loans below the catalogue.
+Each entry includes the student and device IDs. Loans past their return
+date are marked Overdue. Refresh the page to see the latest records.

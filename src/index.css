@@ -149,10 +149,15 @@ header h1 {
 }
 
 .history li {
+  overflow-wrap: anywhere;
   align-items: flex-start;
   font-size: 1rem;
 }
 
 .history span {
   color: #00675f;
+}
+
+.history .overdue {
+  color: #a22d1e;
 }

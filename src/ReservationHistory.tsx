@@ -1,6 +1,9 @@
 export type Reservation = {
   id: string;
   modelId: string;
+  deviceId: string;
+  studentId?: string;
+  overdue?: boolean;
   status: "reserved" | "cancelled" | "collected" | "returned" | "expired";
   reservedAt: string;
   expiresAt: string;
@@ -26,12 +29,15 @@ type Props = {
   history?: Reservation[];
   models: { id: string; brand: string; model: string }[];
   checking: boolean;
+  isStaff: boolean;
 };
 
-export default function StudentHistory({ history, models, checking }: Props) {
-  if (checking) return <p role="status">Loading your history…</p>;
-  if (!history) return <p role="alert">Could not load your history. Please refresh the page.</p>;
-  if (!history.length) return <p>You have no reservations or loans yet.</p>;
+export default function ReservationHistory({ history, models, checking, isStaff }: Props) {
+  if (checking) return <p role="status">Loading reservations and loans…</p>;
+  if (!history) return <p role="alert">Could not load reservations and loans. Please refresh the page.</p>;
+  if (!history.length) {
+    return <p>{isStaff ? "There are no reservations or loans yet." : "You have no reservations or loans yet."}</p>;
+  }
 
   return (
     <ul className="catalogue history">
@@ -39,10 +45,18 @@ export default function StudentHistory({ history, models, checking }: Props) {
         const model = models.find((device) => device.id === item.modelId);
         const deadlinePassed = item.status === "reserved" && Date.parse(item.expiresAt) <= Date.now();
 
+        const overdue = isStaff && item.status === "collected" && item.overdue;
+
         return (
           <li key={item.id}>
             <div>
               <h3>{model ? `${model.brand} ${model.model}` : item.modelId}</h3>
+              {isStaff && (
+                <>
+                  <div>Student ID: {item.studentId}</div>
+                  <div>Device ID: {item.deviceId}</div>
+                </>
+              )}
               <div>Reserved on {date(item.reservedAt)}</div>
               {item.status === "reserved" && !deadlinePassed && <div>Collect by {date(item.expiresAt)}</div>}
               {item.cancelledAt && <div>Cancelled on {date(item.cancelledAt)}</div>}
@@ -51,7 +65,11 @@ export default function StudentHistory({ history, models, checking }: Props) {
               {item.returnedAt && <div>Returned on {date(item.returnedAt)}</div>}
               {item.status === "expired" && <div>Expired on {date(item.expiresAt)}</div>}
             </div>
-            <span>{deadlinePassed ? "Collection deadline passed" : labels[item.status]}</span>
+            {overdue ? (
+              <span className="overdue">Overdue</span>
+            ) : (
+              <span>{deadlinePassed ? "Collection deadline passed" : labels[item.status]}</span>
+            )}
           </li>
         );
       })}

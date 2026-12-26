@@ -14,16 +14,20 @@ export default function App({ loginEnabled = false }: { loginEnabled?: boolean }
         <h1>Device loans</h1>
         {loginEnabled && <Account role={role} />}
       </header>
-      <p>You can have one reservation or loan at a time.</p>
+      {role !== "staff" && <p>You can have one reservation or loan at a time.</p>}
 
       <h2>Device catalogue</h2>
-      <Catalogue key={user?.sub} canReserve={role === "student"} />
+      <Catalogue key={`${user?.sub}-${role}`} role={role} />
 
-      <h2>Collection</h2>
-      <p>Collect your device within 48 hours of booking.</p>
+      {role !== "staff" && (
+        <>
+          <h2>Collection</h2>
+          <p>Collect your device within 48 hours of booking.</p>
 
-      <h2>Return</h2>
-      <p>Return your device within 48 hours of collection.</p>
+          <h2>Return</h2>
+          <p>Return your device within 48 hours of collection.</p>
+        </>
+      )}
     </main>
   );
 }

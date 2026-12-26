@@ -1,6 +1,7 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { useCallback, useEffect, useState } from "react";
-import StudentHistory, { type Reservation } from "./StudentHistory";
+import ReservationHistory, { type Reservation } from "./ReservationHistory";
+import type { readRole } from "./read-role";
 
 const pageSize = 6;
 
@@ -12,10 +13,12 @@ type DeviceModel = {
   availableCount: number;
 };
 
-export default function Catalogue({ canReserve }: { canReserve: boolean }) {
+export default function Catalogue({ role }: { role: ReturnType<typeof readRole> }) {
+  const canReserve = role === "student";
+  const isStaff = role === "staff";
   const { getAccessTokenSilently } = useAuth0();
   const [history, setHistory] = useState<Reservation[]>();
-  const [checking, setChecking] = useState(canReserve);
+  const [checking, setChecking] = useState(canReserve || isStaff);
   const [cancelling, setCancelling] = useState(false);
   const [pendingId, setPendingId] = useState<string>();
   const [message, setMessage] = useState("");
@@ -49,7 +52,8 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
     setChecking(true);
     try {
       const token = await getAccessTokenSilently();
-      const response = await fetch("/api/reservations/me", {
+      const url = isStaff ? "/api/reservations" : "/api/reservations/me";
+      const response = await fetch(url, {
         headers: { Authorization: `Bearer ${token}` },
         signal,
       });
@@ -63,19 +67,20 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
     } finally {
       if (!signal?.aborted) setChecking(false);
     }
-  }, [getAccessTokenSilently]);
+  }, [getAccessTokenSilently, isStaff]);
 
   useEffect(() => {
-    if (!canReserve) return;
+    if (!role) return;
     const controller = new AbortController();
     loadHistory(controller.signal);
     return () => controller.abort();
-  }, [canReserve, loadHistory]);
+  }, [role, loadHistory]);
 
-  const reservation = history?.find((item) =>
+  const personalHistory = canReserve ? history : undefined;
+  const reservation = personalHistory?.find((item) =>
     item.status === "reserved" && Date.parse(item.expiresAt) > Date.now()
   );
-  const onLoan = history?.some((item) => item.status === "collected");
+  const onLoan = personalHistory?.some((item) => item.status === "collected");
 
   useEffect(() => {
     if (!reservation) return;
@@ -150,10 +155,15 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
     }
   }
 
-  const studentHistory = canReserve && (
+  const historySection = role && (
     <section>
-      <h2>My reservations and loans</h2>
-      <StudentHistory history={history} models={models ?? []} checking={checking} />
+      <h2>{isStaff ? "All reservations and loans" : "My reservations and loans"}</h2>
+      <ReservationHistory
+        history={history}
+        models={models ?? []}
+        checking={checking}
+        isStaff={isStaff}
+      />
     </section>
   );
 
@@ -162,7 +172,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
       <>
         {canReserve && message && <p role="status">{message}</p>}
         <p role="alert">Could not load the catalogue. Please refresh the page.</p>
-        {studentHistory}
+        {historySection}
       </>
     );
   }
@@ -171,7 +181,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
     return (
       <>
         <p>There are no models in the catalogue yet.</p>
-        {studentHistory}
+        {historySection}
       </>
     );
   }
@@ -288,7 +298,7 @@ export default function Catalogue({ canReserve }: { canReserve: boolean }) {
           </button>
         </nav>
       )}
-      {studentHistory}
+      {historySection}
     </>
   );
 }
