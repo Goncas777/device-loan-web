@@ -29,7 +29,7 @@ and use `func start --address <api-network-ip> --port 7071` instead of
 In the web container, run `make start` to launch Vite. Use `make build` to
 check the TypeScript and build the web app without starting it.
 
-Open http://localhost:5173. Vite forwards `/api/models` and
+Open http://localhost:5173. Vite forwards `/api/models`, `/api/subscriptions` and
 `/api/reservations` to the API over
 the Docker network. To check the connection from the web container, run
 `curl -i http://device-loan-api:7071/api/models`.
@@ -68,6 +68,14 @@ api.idToken.setCustomClaim(`${audience}/roles`, roles);
 
 Sign out and log in again to check the label. The API checks the access
 token and permissions independently.
+
+## Availability alerts
+
+Sign in as a student and tick Email me when available under a model.
+Refresh the page to check that the box stays ticked. Untick it and
+refresh again to check that the subscription has been removed. Staff
+and visitors do not see these options. This saves the preference only.
+Email delivery is still pending.
 
 ## Student history
 

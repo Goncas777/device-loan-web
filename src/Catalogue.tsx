@@ -1,3 +1,4 @@
+import { useSubscriptions } from "./use-subscriptions";
 import { useAuth0 } from "@auth0/auth0-react";
 import { useCallback, useEffect, useState } from "react";
 import ReservationHistory, { type Reservation } from "./ReservationHistory";
@@ -15,6 +16,7 @@ type DeviceModel = {
 
 export default function Catalogue({ role }: { role: ReturnType<typeof readRole> }) {
   const canReserve = role === "student";
+  const alerts = useSubscriptions(canReserve);
   const isStaff = role === "staff";
   const { getAccessTokenSilently } = useAuth0();
   const [history, setHistory] = useState<Reservation[]>();
@@ -315,12 +317,25 @@ export default function Catalogue({ role }: { role: ReturnType<typeof readRole> 
       </div>
 
       {matches.length === 0 && <p role="status">No devices match these filters.</p>}
+      {canReserve && alerts.message && <p role="status">{alerts.message}</p>}
       <ul className="catalogue">
         {visibleModels.map(({ id, brand, model, category, availableCount }) => (
           <li key={id}>
             <div>
               <small>{category}</small>
               <h3>{brand} {model}</h3>
+              {canReserve && alerts.modelIds && (
+                <label className="availability-alert">
+                  <input
+                    type="checkbox"
+                    aria-label={`Email me when available: ${brand} ${model}`}
+                    checked={alerts.modelIds.includes(id)}
+                    disabled={alerts.saving}
+                    onChange={() => alerts.toggle(id, `${brand} ${model}`)}
+                  />
+                  Email me when available
+                </label>
+              )}
             </div>
             <span>{availableCount === 0 ? "None available" : `${availableCount} available`}</span>
             {canReserve && (

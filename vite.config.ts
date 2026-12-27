@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api/reservations": "http://device-loan-api:7071",
+      "/api/subscriptions": "http://device-loan-api:7071",
       "/api/models": "http://device-loan-api:7071",
     },
   },
