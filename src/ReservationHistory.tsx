@@ -30,9 +30,13 @@ type Props = {
   models: { id: string; brand: string; model: string }[];
   checking: boolean;
   isStaff: boolean;
+  pendingId?: string;
+  onRecord: (item: Reservation) => void;
 };
 
-export default function ReservationHistory({ history, models, checking, isStaff }: Props) {
+export default function ReservationHistory({
+  history, models, checking, isStaff, pendingId, onRecord,
+}: Props) {
   if (checking) return <p role="status">Loading reservations and loans…</p>;
   if (!history) return <p role="alert">Could not load reservations and loans. Please refresh the page.</p>;
   if (!history.length) {
@@ -45,6 +49,8 @@ export default function ReservationHistory({ history, models, checking, isStaff 
         const model = models.find((device) => device.id === item.modelId);
         const deadlinePassed = item.status === "reserved" && Date.parse(item.expiresAt) <= Date.now();
 
+        const canCollect = item.status === "reserved" && !deadlinePassed;
+        const action = canCollect ? "Record collection" : "Record return";
         const overdue = isStaff && item.status === "collected" && item.overdue;
 
         return (
@@ -64,6 +70,15 @@ export default function ReservationHistory({ history, models, checking, isStaff 
               {item.status === "collected" && item.dueAt && <div>Return by {date(item.dueAt)}</div>}
               {item.returnedAt && <div>Returned on {date(item.returnedAt)}</div>}
               {item.status === "expired" && <div>Expired on {date(item.expiresAt)}</div>}
+              {isStaff && (canCollect || item.status === "collected") && (
+                <button
+                  disabled={pendingId !== undefined}
+                  onClick={() => onRecord(item)}
+                  aria-label={`${action} of ${item.deviceId}`}
+                >
+                  {pendingId === item.id ? "Recording…" : action}
+                </button>
+              )}
             </div>
             {overdue ? (
               <span className="overdue">Overdue</span>

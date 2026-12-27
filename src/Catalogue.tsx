@@ -37,6 +37,7 @@ export default function Catalogue({ role }: { role: ReturnType<typeof readRole> 
       const data = await response.json();
       if (!Array.isArray(data.models)) throw new Error("Missing models");
       setModels(data.models);
+      setFailed(false);
     } catch {
       if (!signal?.aborted) setFailed(true);
     }
@@ -90,6 +91,50 @@ export default function Catalogue({ role }: { role: ReturnType<typeof readRole> 
     }, remaining);
     return () => window.clearTimeout(timer);
   }, [reservation]);
+
+  async function recordLoanAction(item: Reservation) {
+    if (!isStaff || pendingId !== undefined) return;
+    if (item.status !== "reserved" && item.status !== "collected") return;
+
+    const collecting = item.status === "reserved";
+    const action = collecting ? "collect" : "return";
+    const label = collecting ? "collection" : "return";
+    if (!window.confirm(`Record ${label} of ${item.deviceId} by ${item.studentId}?`)) return;
+
+    setPendingId(item.id);
+    setMessage("");
+    try {
+      if (collecting && Date.parse(item.expiresAt) <= Date.now()) {
+        setMessage("The collection deadline has passed.");
+        await loadHistory();
+        return;
+      }
+
+      const token = await getAccessTokenSilently();
+      const response = await fetch(`/api/reservations/${encodeURIComponent(item.id)}/${action}`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (response.status === 204) {
+        setMessage(`${collecting ? "Collection" : "Return"} recorded for ${item.deviceId}.`);
+      } else if (response.status === 404 || response.status === 409) {
+        setMessage(collecting
+          ? "This reservation is no longer available for collection."
+          : "This loan is no longer available for return.");
+      } else if (response.status === 401 || response.status === 403) {
+        setMessage(`Your account could not record this ${label}. Please check your login.`);
+        return;
+      } else {
+        throw new Error(`Could not record ${label}`);
+      }
+      await Promise.all([loadHistory(), collecting ? undefined : loadModels()]);
+    } catch {
+      setMessage(`Could not confirm the ${label}. Refresh the page before trying again.`);
+    } finally {
+      setPendingId(undefined);
+    }
+  }
 
   async function cancelReservation() {
     if (!reservation || !window.confirm("Cancel your reservation?")) return;
@@ -158,11 +203,14 @@ export default function Catalogue({ role }: { role: ReturnType<typeof readRole> 
   const historySection = role && (
     <section>
       <h2>{isStaff ? "All reservations and loans" : "My reservations and loans"}</h2>
+      {isStaff && message && <p role="status">{message}</p>}
       <ReservationHistory
         history={history}
         models={models ?? []}
         checking={checking}
         isStaff={isStaff}
+        pendingId={pendingId}
+        onRecord={recordLoanAction}
       />
     </section>
   );

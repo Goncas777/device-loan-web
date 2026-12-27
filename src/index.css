@@ -161,3 +161,7 @@ header h1 {
 .history .overdue {
   color: #a22d1e;
 }
+
+.history button {
+  margin-top: 0.75rem;
+}
