@@ -1,0 +1,183 @@
+body {
+  margin: 0;
+  background: #f5f8fa;
+  color: #183247;
+  font: 1.125rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 40rem;
+  margin: 8vh auto;
+  padding: 0 1.5rem;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 4rem);
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  margin-top: 2rem;
+  border-top: 1px solid #cedce1;
+  padding-top: 1rem;
+  font-size: 1.25rem;
+  color: #00675f;
+}
+
+h1, h2, p {
+  margin-bottom: 0.4rem;
+}
+
+p {
+  margin-top: 0;
+}
+
+.catalogue {
+  list-style: none;
+  padding: 0;
+}
+
+.current-reservation,
+.catalogue li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: white;
+  padding: 1.25rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #cedce1;
+  border-radius: 0.5rem;
+}
+
+.catalogue h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.catalogue small {
+  color: #536978;
+}
+
+.catalogue span {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.catalogue-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.catalogue-filters label:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 36rem) {
+  .catalogue-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+.catalogue-filters input,
+.catalogue-filters select {
+  background: white;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 0.4rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #79919e;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: inherit;
+  outline-color: #00675f;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 1rem;
+}
+
+.current-reservation button,
+.catalogue button,
+.account button,
+.pagination button {
+  padding: 0.5rem 0.85rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #00675f;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.current-reservation button:disabled,
+.catalogue button:disabled,
+.pagination button:disabled {
+  background: #e2eaee;
+  color: #536978;
+  cursor: default;
+}
+
+header, .account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+header {
+  margin-bottom: 0.75rem;
+}
+
+header h1 {
+  margin: 0;
+}
+
+.account {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.history li {
+  overflow-wrap: anywhere;
+  align-items: flex-start;
+  font-size: 1rem;
+}
+
+.history span {
+  color: #00675f;
+}
+
+.history .overdue {
+  color: #a22d1e;
+}
+
+.history button {
+  margin-top: 0.75rem;
+}
+
+.availability-alert {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.availability-alert input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: #00675f;
+}
